@@ -50,57 +50,74 @@
 }
 
 :root {
-  color-scheme: dark;
-  --radius: 0.5rem;
-  /* Fintech dark: near-black with a hint of blue */
-  --background: oklch(0.16 0.014 260);
-  --foreground: oklch(0.96 0.005 260);
-  --panel: oklch(0.19 0.015 260);
-  --panel-2: oklch(0.22 0.016 260);
-  --card: oklch(0.19 0.015 260);
-  --card-foreground: oklch(0.96 0.005 260);
-  --popover: oklch(0.2 0.016 260);
-  --popover-foreground: oklch(0.96 0.005 260);
-  --primary: oklch(0.78 0.16 155);
-  --primary-foreground: oklch(0.16 0.014 260);
-  --secondary: oklch(0.26 0.018 260);
-  --secondary-foreground: oklch(0.96 0.005 260);
-  --muted: oklch(0.24 0.016 260);
-  --muted-foreground: oklch(0.68 0.02 260);
-  --accent: oklch(0.28 0.02 260);
-  --accent-foreground: oklch(0.96 0.005 260);
-  --destructive: oklch(0.62 0.22 25);
-  --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.28 0.018 260);
-  --input: oklch(0.26 0.018 260);
-  --ring: oklch(0.65 0.14 200);
-  --success: oklch(0.75 0.16 155);
-  --success-foreground: oklch(0.16 0.014 260);
-  --warning: oklch(0.8 0.15 75);
-  --warning-foreground: oklch(0.16 0.014 260);
-  --danger: oklch(0.65 0.22 25);
-  --danger-foreground: oklch(0.98 0 0);
-  --info: oklch(0.7 0.14 230);
+  color-scheme: light;
+  --radius: 0.75rem;
+  /* Cherry blossom: warm white foundation with restrained blush and mint accents. */
+  --background: #fffdfc;
+  --foreground: #201b1d;
+  --panel: #ffffff;
+  --panel-2: #fff8f8;
+  --card: #ffffff;
+  --card-foreground: #201b1d;
+  --popover: #ffffff;
+  --popover-foreground: #201b1d;
+  --primary: #b84f6b;
+  --primary-foreground: #ffffff;
+  --secondary: #f2c7c7;
+  --secondary-foreground: #4a292f;
+  --muted: #f8f1f1;
+  --muted-foreground: #786d70;
+  --accent: #f6e6e7;
+  --accent-foreground: #5d303a;
+  --destructive: #c9475d;
+  --destructive-foreground: #ffffff;
+  --border: #eadfe1;
+  --input: #ded1d4;
+  --ring: #c45e79;
+  --success: #3c8063;
+  --success-foreground: #ffffff;
+  --warning: #a66d19;
+  --warning-foreground: #ffffff;
+  --danger: #c9475d;
+  --danger-foreground: #ffffff;
+  --info: #547a95;
 
-  --sidebar: oklch(0.14 0.013 260);
-  --sidebar-foreground: oklch(0.9 0.005 260);
-  --sidebar-primary: oklch(0.78 0.16 155);
-  --sidebar-primary-foreground: oklch(0.16 0.014 260);
-  --sidebar-accent: oklch(0.22 0.016 260);
-  --sidebar-accent-foreground: oklch(0.96 0.005 260);
-  --sidebar-border: oklch(0.24 0.016 260);
-  --sidebar-ring: oklch(0.65 0.14 200);
+  --sidebar: #fffafa;
+  --sidebar-foreground: #272123;
+  --sidebar-primary: #b84f6b;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f6e8e9;
+  --sidebar-accent-foreground: #4a292f;
+  --sidebar-border: #eadfe1;
+  --sidebar-ring: #c45e79;
 
-  --gradient-hero: linear-gradient(135deg, oklch(0.78 0.16 155 / 0.15), oklch(0.65 0.14 200 / 0.1));
-  --shadow-panel: 0 1px 0 0 oklch(1 0 0 / 0.04) inset, 0 8px 24px -12px oklch(0 0 0 / 0.5);
-  --shadow-glow: 0 0 40px -10px oklch(0.78 0.16 155 / 0.35);
+  --gradient-hero: linear-gradient(
+    125deg,
+    color-mix(in oklab, #ffb7c5 30%, transparent),
+    color-mix(in oklab, #d5f3d8 28%, transparent) 55%,
+    transparent 85%
+  );
+  --shadow-panel: 0 1px 2px rgb(57 35 41 / 0.03), 0 14px 40px -28px rgb(79 42 53 / 0.28);
+  --shadow-glow: 0 0 48px -20px rgb(184 79 107 / 0.28);
 }
 
 @utility panel {
-  background-color: var(--color-panel);
+  background: linear-gradient(
+    155deg,
+    #ffffff,
+    color-mix(in oklab, var(--color-panel-2) 38%, #ffffff) 58%
+  );
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-panel);
+}
+
+@utility page-shell {
+  width: 100%;
+  max-width: 92rem;
+  margin-inline: auto;
+  padding: 2.25rem clamp(1rem, 3vw, 3rem) 4rem;
+  animation: page-enter 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 @utility mono {
@@ -127,13 +144,172 @@
     font-family: var(--font-sans);
   }
   body {
-    background-color: var(--color-background);
+    background:
+      radial-gradient(circle at 82% -8%, rgb(255 183 197 / 0.2), transparent 34rem),
+      radial-gradient(circle at 18% 105%, rgb(213 243 216 / 0.3), transparent 32rem),
+      var(--color-background);
     color: var(--color-foreground);
     font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
+    min-width: 320px;
+  }
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
   }
   ::selection {
     background: color-mix(in oklab, var(--color-primary) 40%, transparent);
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes signal-drift {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scaleX(0.86);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes drawer-enter {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@layer components {
+  .page-shell > header:first-child {
+    position: relative;
+    margin-bottom: 1.75rem;
+    padding-bottom: 1.65rem;
+    border-bottom: 1px solid color-mix(in oklab, var(--color-border) 72%, transparent);
+  }
+
+  .page-shell > header:first-child::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 5rem;
+    height: 1px;
+    background: linear-gradient(90deg, var(--color-primary), transparent);
+  }
+
+  .page-shell h1 {
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .panel {
+    transition:
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 180ms ease;
+  }
+
+  .panel:hover {
+    border-color: color-mix(in oklab, var(--color-border) 60%, var(--color-primary) 40%);
+    box-shadow:
+      var(--shadow-panel),
+      0 0 0 1px oklch(1 0 0 / 0.018) inset;
+  }
+
+  .interactive-row {
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      transform 160ms ease;
+  }
+
+  .interactive-row:hover {
+    transform: translateX(2px);
+  }
+
+  .signal-bars > i {
+    animation: signal-drift 1.4s ease-in-out infinite;
+    transform-origin: left center;
+  }
+
+  .signal-bars > i:nth-child(2) {
+    animation-delay: 130ms;
+  }
+  .signal-bars > i:nth-child(3) {
+    animation-delay: 260ms;
+  }
+  .signal-bars > i:nth-child(4) {
+    animation-delay: 390ms;
+  }
+
+  .drawer-panel {
+    animation: drawer-enter 260ms cubic-bezier(0.2, 0.75, 0.2, 1) both;
+  }
+
+  .comparison-table th:first-child,
+  .comparison-table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: color-mix(in oklab, var(--color-panel) 96%, transparent);
+    box-shadow: 1px 0 0 var(--color-border);
+  }
+
+  .comparison-table thead th:first-child {
+    z-index: 3;
+    background: var(--color-panel-2);
+  }
+}
+
+@media (max-width: 767px) {
+  .page-shell {
+    padding-top: 1.5rem;
+    padding-bottom: 6.5rem;
+  }
+
+  .page-shell > header:first-child {
+    margin-bottom: 1.25rem;
+    padding-bottom: 1.25rem;
+  }
+
+  .hash-chip {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
