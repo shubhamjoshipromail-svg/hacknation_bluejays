@@ -191,7 +191,7 @@ describe("public reads", () => {
       headers: { origin: "https://example.app" },
     });
     expect(response.statusCode).toBe(200);
-    expect(response.headers["access-control-allow-origin"]).toBe("*");
+    expect(response.headers["access-control-allow-origin"]).toBe("https://example.app");
     expect(response.json().negotiationId).toBe(n.negotiationId);
   });
   it("adds wildcard CORS to every endpoint", async () => {
