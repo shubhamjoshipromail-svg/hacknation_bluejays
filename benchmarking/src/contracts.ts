@@ -49,7 +49,11 @@ export interface CallQuoteObservation {
   capturedAt: string;
   service: "REPAIR" | "REPLACEMENT";
   statedAllInMinor: number | null;
-  lineItems: Array<{ category: string; amountMinor: number | null; status: "INCLUDED" | "EXCLUDED" | "UNKNOWN" }>;
+  lineItems: Array<{
+    category: string;
+    amountMinor: number | null;
+    status: "INCLUDED" | "EXCLUDED" | "UNKNOWN";
+  }>;
   sameVehicleAndScope: boolean;
   totalReconciles: boolean;
   provenanceRef: string;
@@ -62,8 +66,17 @@ export interface BenchmarkHandoff {
   providers: DiscoveredProvider[];
   strongEvidence: BenchmarkSignal[];
   directionalEvidence: BenchmarkSignal[];
-  liveQuoteBenchmark: { lowMinor: number; typicalMinor: number; highMinor: number; sampleSize: number } | null;
-  callGuidance: { expectedRangeMinor: [number, number] | null; requiredQuestions: string[]; warnings: string[] };
+  liveQuoteBenchmark: {
+    lowMinor: number;
+    typicalMinor: number;
+    highMinor: number;
+    sampleSize: number;
+  } | null;
+  callGuidance: {
+    expectedRangeMinor: [number, number] | null;
+    requiredQuestions: string[];
+    warnings: string[];
+  };
   updateInterface: { accepts: "CallQuoteObservation"; rule: string };
 }
 
@@ -92,5 +105,6 @@ export interface BackendBenchmark {
 export function assertRequest(value: unknown): asserts value is BenchmarkRequest {
   const v = value as Partial<BenchmarkRequest>;
   if (!v || !/^\d{5}$/.test(v.postalCode ?? "")) throw new Error("postalCode must be five digits");
-  if (!["REPAIR", "REPLACEMENT", "NOT_SURE"].includes(v.service ?? "")) throw new Error("service is invalid");
+  if (!["REPAIR", "REPLACEMENT", "NOT_SURE"].includes(v.service ?? ""))
+    throw new Error("service is invalid");
 }

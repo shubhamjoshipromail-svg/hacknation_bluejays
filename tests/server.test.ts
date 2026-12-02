@@ -94,32 +94,16 @@ describe("voice server security", () => {
   it("rejects stale webhook signatures", () => {
     const body = Buffer.from("{}"),
       timestamp = 100,
-      sig = createHmac("sha256", "secret")
-        .update(`${timestamp}.{}`)
-        .digest("hex");
-    expect(
-      verifyElevenLabsSignature(
-        body,
-        `t=${timestamp},v0=${sig}`,
-        "secret",
-        2000,
-      ),
-    ).toBe(false);
+      sig = createHmac("sha256", "secret").update(`${timestamp}.{}`).digest("hex");
+    expect(verifyElevenLabsSignature(body, `t=${timestamp},v0=${sig}`, "secret", 2000)).toBe(false);
   });
   it("accepts current valid webhook signatures", () => {
     const body = Buffer.from("{}"),
       timestamp = Math.floor(Date.now() / 1000),
-      sig = createHmac("sha256", "secret")
-        .update(`${timestamp}.{}`)
-        .digest("hex");
-    expect(
-      verifyElevenLabsSignature(
-        body,
-        `t=${timestamp},v0=${sig}`,
-        "secret",
-        timestamp,
-      ),
-    ).toBe(true);
+      sig = createHmac("sha256", "secret").update(`${timestamp}.{}`).digest("hex");
+    expect(verifyElevenLabsSignature(body, `t=${timestamp},v0=${sig}`, "secret", timestamp)).toBe(
+      true,
+    );
   });
 });
 
@@ -153,7 +137,10 @@ describe("sandbox workflow API", () => {
     expect(current).toMatchObject({
       mode: "SANDBOX",
       state: "call_in_progress",
-      benchmark: { classification: "ESTIMATED", sourceLabel: "Source-backed published auto-glass range" },
+      benchmark: {
+        classification: "ESTIMATED",
+        sourceLabel: "Source-backed published auto-glass range",
+      },
       providers: [{ providerId: "sandbox_provider", source: "SANDBOX_CONFIG" }],
       calls: [{ callId: "call_auto", status: "IN_PROGRESS" }],
     });
@@ -274,9 +261,7 @@ describe("post-call persistence", () => {
     };
     const raw = JSON.stringify(payload),
       timestamp = Math.floor(Date.now() / 1000),
-      sig = createHmac("sha256", secret)
-        .update(`${timestamp}.${raw}`)
-        .digest("hex");
+      sig = createHmac("sha256", secret).update(`${timestamp}.${raw}`).digest("hex");
     const response = await app.inject({
       method: "POST",
       url: "/webhooks/elevenlabs",
@@ -421,9 +406,7 @@ describe("post-call persistence", () => {
     };
     const raw = JSON.stringify(payload),
       timestamp = Math.floor(Date.now() / 1000),
-      sig = createHmac("sha256", secret)
-        .update(`${timestamp}.${raw}`)
-        .digest("hex");
+      sig = createHmac("sha256", secret).update(`${timestamp}.${raw}`).digest("hex");
     expect(
       (
         await app.inject({
