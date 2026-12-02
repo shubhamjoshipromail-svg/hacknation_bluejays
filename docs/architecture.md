@@ -1,5 +1,7 @@
 # Backend Outline - VIN to Negotiated Recommendation
 
+> Written during the hackathon (July 2026). File names refer to the original flat layout; backend files now live in `src/`, tests in `tests/`, and the dashboard in `frontend/`. See the main [README](../README.md) for the current map.
+
 ## One canonical path
 
 ```text

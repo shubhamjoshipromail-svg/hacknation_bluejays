@@ -1,5 +1,7 @@
 # The Negotiator — Current Project Documentation
 
+> Written during the hackathon (July 2026). File names refer to the original flat layout; backend files now live in `src/`, tests in `tests/`, and the dashboard in `frontend/`. See the main [README](../README.md) for the current map.
+
 Documented July 19, 2026 against the sandbox workflow recovery branch.
 
 ## Product boundary

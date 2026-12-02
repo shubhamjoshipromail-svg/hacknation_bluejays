@@ -1,154 +1,186 @@
 # The Negotiator
 
-An AI voice agent that phones auto-glass shops for you: it collects itemized windshield quotes over real phone calls, negotiates using only verified competing offers, and hands you a transparent recommendation — while a human stays in charge of every binding decision.
+**An AI voice agent that phones auto-glass shops for you, collects itemized windshield quotes, negotiates using only verified competing offers, and recommends the best deal. A human approves every binding decision.**
 
-Built for HackNation with the ElevenLabs Conversational AI stack (voice + telephony), a deterministic Fastify backend that owns all money math and policy, and a React frontend that walks you through the whole run.
+Built in 24 hours by team Blue Jays at Hack-Nation (MIT) for the ElevenLabs *"The Negotiator"* challenge. It uses ElevenLabs Conversational AI and Twilio for the phone calls, a deterministic TypeScript backend that owns all money math and negotiation policy, and a React dashboard that follows each run live.
 
-## The cycle
+---
 
-1. **Guided intake** — you describe the job once (VIN lookup via the official NHTSA vPIC API, damage, ZIP, scheduling). The VIN is decoded to detect ADAS/camera equipment so calibration is quoted correctly.
-2. **The agent calls each configured provider.** Every call opens with a clear AI disclosure and a statement of exactly what it needs, then gathers an itemized, evidence-backed quote (base glass + install, calibration, mobile fee, moldings, disposal, tax, warranty).
-3. **Negotiation round** — once at least two comparable quotes reconcile, the agent calls the higher shop back and may reveal an exact verified competing quote only after a deterministic policy gate approves it. No bluffing: if policy denies leverage, the agent never implies another offer exists.
-4. **Recommendation and your choice** — deterministic red flags, a ranked comparison, and a plain-language recommendation. Accepting anything requires an explicit `ACCEPT_OFFER` approval from the human.
-5. **Decision callback** — after your selection, the agent can call back to confirm the chosen offer. It still never books, pays, or commits on your behalf.
+## Where everything is
 
-## Safety model
-
-- The AI never accepts, rejects, counters, books, pays, or shares sensitive information without an explicit user approval.
-- Every call opens with an AI disclosure and consent check.
-- All prices are integer cents; totals must reconcile against line items before a quote is treated as comparable.
-- Negotiation leverage is policy-gated and evidence-backed; benchmark ranges are labeled `ESTIMATED` until two reconciled quotes verify them, and are never used as competitor leverage.
-- `CALL_MODE=SANDBOX` (the default and the demo mode) only ever dials the phone numbers **you** configure — nothing is discovered or dialed in the real world.
-
-## Quickstart
-
-Requires **Node.js 20+**. Clone the repo (or GitHub → *Code → Download ZIP* → unzip), then:
-
-```bash
-npm run setup     # installs backend + frontend deps and creates .env from the template
-```
-
-Fill in `.env` with **your own keys** (see Configuration below), then in two terminals:
-
-```bash
-npm run server            # backend API on :3000 (override with PORT)
-```
-
-```bash
-cd auto-deal-navigator
-npm run dev               # frontend on :8080
-```
-
-Open `http://localhost:8080`. The frontend talks to `http://localhost:3000` by default; set `VITE_API_URL` (see `auto-deal-navigator/.env.example`) if you run the backend elsewhere, and set `FRONTEND_ORIGIN` in `.env` to the exact frontend origin so CORS allows the browser.
-
-> The UI and API run without any keys — you can browse the whole product and use VIN decoding immediately. Keys are only needed the moment you place real voice calls.
-
-## Configuration — bring your own keys
-
-Copy `.env.example` to `.env` and fill in:
-
-| Variable | What it is |
+| If you're looking for… | Go to |
 |---|---|
-| `ELEVENLABS_API_KEY` | Your ElevenLabs API key (Conversational AI enabled) |
-| `ELEVENLABS_PHONE_NUMBER_ID` | An ElevenLabs-imported Twilio phone number id used as the outbound caller |
-| `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` | Used while configuring telephony |
-| `PUBLIC_BASE_URL` | Public HTTPS tunnel to your backend (e.g. ngrok) so ElevenLabs tools/webhooks can reach it |
-| `TOOL_SHARED_SECRET` | Any strong random string; authenticates ElevenLabs tool calls to `/tools/*` |
-| `ELEVENLABS_WEBHOOK_SECRET` | HMAC secret from the ElevenLabs post-call webhook settings |
-| `CALL_MODE` | Keep `SANDBOX` — calls only go to numbers you configure |
-| `SANDBOX_PROVIDER_NAME` / `SANDBOX_PROVIDER_NUMBER` | Provider #1: a phone number you own for testing |
-| `SANDBOX_PROVIDER_2_*`, `SANDBOX_PROVIDER_3_*` | Optional providers #2/#3 — quote calls then run sequentially and unlock the comparison + negotiation round |
-| `PORT`, `FRONTEND_ORIGIN` | Backend port and the exact browser origin allowed by CORS |
+| **The dashboard (what users see)** | [`frontend/`](frontend/), with pages in [`frontend/src/routes/`](frontend/src/routes/) |
+| **The backend API server** | [`src/server.ts`](src/server.ts) |
+| **The negotiation "honesty" rules** (no bluffing) | [`src/policy.ts`](src/policy.ts) |
+| **What the voice agent is told to say** | [`src/prompts.ts`](src/prompts.ts) |
+| **The tools the agent calls mid-conversation** | [`src/tools.ts`](src/tools.ts), [`src/call-intelligence.ts`](src/call-intelligence.ts) |
+| **The end-to-end workflow** (intake → calls → negotiation → recommendation) | [`src/workflow-service.ts`](src/workflow-service.ts), [`src/negotiation-service.ts`](src/negotiation-service.ts) |
+| **The three simulated shops** we negotiate against | [`config/personas/`](config/personas/) |
+| **Named negotiation tactics** (and the forbidden ones) | [`config/negotiation-playbook.yaml`](config/negotiation-playbook.yaml) |
+| **Market price estimates** before calling | [`benchmarking/`](benchmarking/) |
+| **Automated tests** | [`tests/`](tests/) and [`benchmarking/test/`](benchmarking/test/) |
+| **13-scenario evaluation suite** | [`evaluation/`](evaluation/) and the [write-up](docs/testing-and-evaluation.md) |
+| **Architecture and design docs** | [`docs/`](docs/) |
+| **Hackathon brief and the research behind picking auto glass** | [`research/`](research/) |
 
-### Wiring ElevenLabs (one time, ~5 minutes)
+### Full layout
 
-1. Start your tunnel: `ngrok http 3000` and put the HTTPS URL in `PUBLIC_BASE_URL`.
-2. `npm run provision` — creates/updates the five ElevenLabs agents (intake, negotiation, and three shop personas), registers the authenticated tools against your `PUBLIC_BASE_URL`, and writes their ids to `agents.json`. **Re-run it whenever you change prompts, tools, or the tunnel URL.**
-3. In the ElevenLabs dashboard, point the post-call webhook at `PUBLIC_BASE_URL/webhooks/elevenlabs` with `ELEVENLABS_WEBHOOK_SECRET`.
+```
+.
+├── frontend/                 React + TanStack Start dashboard (the final product UI)
+│   └── src/
+│       ├── routes/           One file per page: index (Your Job), calls, compare, negotiation, recommendation
+│       ├── components/       Guided intake form, sidebar, shared UI pieces
+│       └── hooks/use-runs-data.ts   Polls the backend for the live run
+│
+├── src/                      Backend (Node + Fastify + Zod)
+│   ├── server.ts             HTTP API, ElevenLabs tool endpoints, signed webhook
+│   ├── workflow-service.ts   Orchestrates a run automatically after intake
+│   ├── negotiation-service.ts  Run state, offers, approvals, recommendation
+│   ├── elevenlabs-call-service.ts  Places calls through ElevenLabs + Twilio
+│   ├── call-intelligence.ts  Tracks which facts are known/missing during a call
+│   ├── tools.ts              The webhook tools the voice agent calls
+│   ├── policy.ts             Deterministic money math, red flags, verified leverage, ranking
+│   ├── prompts.ts            Voice-agent prompts (intake + negotiation + shop personas)
+│   ├── playbook.ts           Loads negotiation tactics and filters what is allowed
+│   ├── vin-service.ts        VIN decoding via the official NHTSA vPIC API
+│   ├── benchmark-service.ts  Bridge to the benchmarking module
+│   ├── provider-search-service.ts  Sandbox "shop discovery" (your own test numbers)
+│   ├── store.ts              Atomic JSON persistence (.data/current-run.json)
+│   ├── domain.ts             Zod schemas: the data contract for everything
+│   ├── config.ts             Demo job spec (2021 VW Tiguan)
+│   ├── textloop.ts           Text-only simulation of a full run (no phone needed)
+│   └── shared/contracts.ts   Types shared by the backend and the dashboard
+│
+├── config/                   Negotiation playbook + 3 shop personas (YAML)
+├── tests/                    Backend tests (Vitest)
+├── evaluation/               Scenario-based evaluation harness + saved reports
+├── benchmarking/             Standalone price-benchmark module (source-backed estimates)
+├── scripts/                  setup.sh, ElevenLabs agent provisioning, call runner
+├── docs/                     Architecture, project documentation, audit, testing write-up
+└── research/                 Challenge brief + vertical selection research
+```
 
-### Testing with your own phone numbers
+---
 
-This is how we demo it, and how judges can try it: put phone numbers you control in the `SANDBOX_PROVIDER_*` slots, submit an intake in the UI, and answer the calls yourself playing the shop. The transcript, extracted facts, itemized quote, and negotiation all populate live in the UI. Nothing ever dials a number that is not in your `.env`.
+## How it works
 
-## Architecture
+1. **Guided intake.** You describe the job once: vehicle (optionally by VIN, decoded through NHTSA so ADAS camera equipment is detected), damage, ZIP and schedule. That spec is frozen and reused on every call, so every shop quotes the same job.
+2. **Quote calls.** The voice agent calls each configured shop. It opens with an AI disclosure and collects an itemized, evidence-backed quote covering glass and install, ADAS calibration, mobile fee, moldings, disposal, tax and warranty. Every number is tied to the transcript turn where the shop said it.
+3. **Negotiation.** Once at least two comparable quotes reconcile, the agent calls the higher shop back. It may cite a competing offer **only** if a deterministic policy gate (`request_leverage`) approves it, and then only with the exact wording the gate returns. With no verified fact, it can't imply another offer exists.
+4. **Recommendation.** Quotes are ranked on price, completeness, scope, schedule and terms, with red flags such as *calibration omitted*, *suspicious lowball* and *total mismatch*. Accepting an offer requires an explicit human `ACCEPT_OFFER` approval.
 
-- One Fastify API: `server.ts`
-- One workflow/state service: `negotiation-service.ts`
-- One atomic JSON store: `store.ts` → `.data/current-run.json`
-- Deterministic policy and comparison rules: `policy.ts`
-- One direct ElevenLabs/Twilio call adapter: `elevenlabs-call-service.ts`
-- One sandbox discovery adapter: `provider-search-service.ts`
-- One automatic orchestrator: `workflow-service.ts`
-- One adaptive call-state engine: `call-intelligence.ts`
-- One source-backed benchmark bridge: `benchmark-service.ts` → `benchmarking/`
-- One React/TanStack frontend: `auto-deal-navigator/` (Your Job → Live Calls → Compare Quotes → Negotiation → Recommendation)
+**Design principle: policy-heavy, model-light.** All money math, red flags, leverage checks and ranking are plain TypeScript. The LLM only handles conversation, so it can't invent a price or a competitor bid.
 
-The legacy text loop (`textloop.ts`) and three YAML personas remain as a labeled golden-path evaluation fixture. They are not the source of product state.
+### The dashboard pages
 
-## API (integrate it into your own product)
+| Step | Page | What it shows |
+|---|---|---|
+| 01 | **Your Job** (`/`) | Guided intake form and run status |
+| 02 | **Live Calls** (`/calls`) | Each call's status, transcript and extracted facts |
+| 03 | **Compare Quotes** (`/compare`) | Side-by-side itemized quotes with red flags |
+| 04 | **Negotiation** (`/negotiation`) | Policy decisions (ALLOW/DENY) and revised offers |
+| 05 | **Recommendation** (`/recommendation`) | Ranked result and the final approval step |
 
-The backend is a plain HTTP API — the bundled frontend is just one client of it.
+---
 
-Primary flow:
+## Running it
 
-- `POST /api/runs` — minimal vehicle/service intake; discovers the configured sandbox provider(s), persists a run, and starts the quote call asynchronously
-- `GET /api/negotiations/current` — the complete canonical run (state, providers, calls, transcripts, offers, red flags, recommendation); poll this to drive any UI
-- `GET /api/vin/:vin` — official NHTSA vPIC decode with normalized ADAS evidence
-- `POST /tools/:toolName` — authenticated ElevenLabs tool endpoints (call evidence, quote fields, terms, outcomes)
-- `POST /webhooks/elevenlabs` — authenticated final-transcript ingestion, quote reconciliation, recommendation, and eligible negotiation kickoff
+Requires **Node.js 20+**.
 
-Lower-level endpoints for validation, tests, and adapters:
+```bash
+npm run setup          # installs backend + dashboard dependencies, creates .env
+```
 
-- `POST /api/negotiations/from-vin` — canonical VIN-first intake
-- `POST /api/negotiations` — validated intake used by tests and adapters
-- `POST /api/negotiations/:id/documents` — paste text from an existing quote/bill into the spec
-- `POST /api/negotiations/:id/approvals` — explicit approval checkpoint
-- `POST /api/negotiations/:id/offers` — transcript-backed structured offer
-- `POST /api/negotiations/:id/recommendation` — deterministic next action
-- `POST /api/negotiations/:id/follow-ups` — idempotent recall task
-- `POST /api/negotiations/:id/close` — terminal state; acceptance requires `ACCEPT_OFFER`
+Then, in two terminals:
 
-The VIN is optional in intake. If supplied it is a private specification field: the voice agent says it only when the provider explicitly asks.
+```bash
+npm run server         # backend API on http://localhost:3000
+```
 
-## Adaptive conversation brain
+```bash
+cd frontend
+npm run dev            # dashboard on http://localhost:8080
+```
 
-The intake agent does not follow a mandatory question order. It starts with `get_call_state`, records every explicit fact from each provider answer with one `record_provider_answer` call, and chooses its next move from critical gaps, optional gaps, contradictions, and completion status returned by the backend. One answer can resolve multiple facts; repeated facts are idempotent; conflicting money requires an explicit correction before it replaces the prior value. Questions are conditional on intake and call state — for example, ADAS details are not required when the vehicle is known not to have a front camera.
+Open **http://localhost:8080**. The dashboard and API run **without any API keys**, so you can click through the product and decode VINs right away. Keys are only needed to place real phone calls.
 
-Buyer agents use Eleven v3 Conversational with Expressive Mode. The disclosure opening is non-interruptible, later turns remain interruptible, and spoken confirmation finishes before the single silent `close_call` action. Phone audio is Twilio-compatible μ-law at 8 kHz.
+### Try it without a phone
 
-The separate benchmarking vertical runs before call dispatch. Its bundled source-derived evidence supplies a labeled directional range, warnings, and call guidance; only two or more reconciled same-scope provider quotes can promote that range to `VERIFIED`. Run it independently with `npm run benchmark -- benchmarking/examples/request.json --offline`.
+```bash
+npm start              # text-only simulation: 3 shops quoted, 1 negotiated, ranked, gate-checked
+npm run eval           # 13-scenario evaluation suite (deterministic, no keys needed)
+```
+
+### Placing real calls (optional)
+
+1. Copy `.env.example` to `.env` and fill in your ElevenLabs and Twilio keys. Keep `CALL_MODE=SANDBOX`, which only ever dials numbers **you** put in `SANDBOX_PROVIDER_*`.
+2. Expose the backend publicly, e.g. `ngrok http 3000`, and set `PUBLIC_BASE_URL`.
+3. `npm run provision` creates or updates the ElevenLabs agents and tools.
+4. In ElevenLabs, point the post-call webhook to `PUBLIC_BASE_URL/webhooks/elevenlabs`.
+5. Submit an intake in the dashboard and answer the calls yourself, playing the shop.
+
+| Variable | Purpose |
+|---|---|
+| `ELEVENLABS_API_KEY`, `ELEVENLABS_PHONE_NUMBER_ID` | ElevenLabs account and outbound number |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` | Telephony |
+| `PUBLIC_BASE_URL` | Public HTTPS URL of the backend (tunnel) |
+| `TOOL_SHARED_SECRET` | Authenticates the agent's tool calls |
+| `ELEVENLABS_WEBHOOK_SECRET` | Verifies the signed post-call webhook |
+| `CALL_MODE`, `SANDBOX_PROVIDER_*` | Sandbox mode and the test numbers to call |
+| `PORT`, `FRONTEND_ORIGIN` | Backend port and allowed dashboard origin |
+| `OPENAI_API_KEY` | Optional: plain-language recommendation text in the simulation |
+
+The dashboard reads `VITE_API_URL` (see `frontend/.env.example`) if the backend isn't on `localhost:3000`.
+
+---
+
+## API
+
+The dashboard is just one client. The backend is a plain HTTP API:
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /api/runs` | Submit intake and start the automatic call workflow |
+| `GET /api/negotiations/current` | The full live run (calls, transcripts, offers, red flags, recommendation) |
+| `GET /api/vin/:vin` | NHTSA VIN decode with ADAS evidence |
+| `POST /api/negotiations/:id/approvals` | Record an explicit human approval |
+| `POST /api/negotiations/:id/close` | Close the run (accepting requires `ACCEPT_OFFER`) |
+| `POST /api/negotiations/:id/reservation-call` | After you choose, call the shop back to confirm the offer (never books or pays) |
+| `POST /tools/:toolName` | Authenticated tool endpoints used by the voice agent |
+| `POST /webhooks/elevenlabs` | Signed post-call transcript ingestion |
+| `GET /health` | Health check |
+
+The lower-level `/api/negotiations/*` endpoints (documents, offers, recommendation, follow-ups) are listed in [`src/server.ts`](src/server.ts).
+
+---
 
 ## Tests
 
 ```bash
+npm test               # 48 backend + benchmarking tests
 npm run typecheck
-npm test
-cd auto-deal-navigator && npm run lint && npm run build
+npm run eval           # scenario evaluation
+cd frontend && npm run build
 ```
 
-The integration-focused suite covers VIN normalization, creation, benchmark promotion, shared document intake, approval enforcement, offer/risk handling, recommendation, idempotent follow-up, terminal-state enforcement, tool/webhook security, policy honesty, money validation, and failure outcomes.
+The tests cover policy honesty (leverage is denied without a verified fact), money handling in integer cents, VIN normalization, approval enforcement, tool and webhook authentication, red flags, recommendation logic and failure outcomes.
 
-## Demo script
+---
 
-Use the 2021 Volkswagen Tiguan scenario (VIN `3VV2B7AX0MM103995`) with front-camera calibration. Decode the VIN in the intake, confirm the spec, and submit. Run the three shop styles: a premium chain, a hidden-fee lowballer, and a vague mobile operator. Highlight the calibration checklist, structured decline/callback handling, and the lowball red flag. Then play the negotiation where the premium provider revises its all-in total only after policy releases an exact verified competing quote. Finish on the recommendation, event history, and the explicit final approval boundary.
+## Project status
 
-## HackNation compliance
+What works end to end: intake, sandbox calls, itemized evidence-backed quotes, policy-gated negotiation, ranked recommendation, and the explicit approval boundary.
 
-- [x] One vertical closes intake → calls → negotiation → ranked/recommended outcome in the implementation.
-- [x] One durable spec is reused across calls.
-- [x] Three distinct voice counterpart personas/human styles are supported.
-- [x] Itemized structured quotes and structured call outcomes.
-- [x] Verified leverage can produce a measurable revised offer.
-- [x] AI disclosure, no-bluff policy, friction prompts, webhook/tool failure handling.
-- [x] Transcript/provenance anchors and evidence-backed quote facts.
-- [x] Human approval before calls and binding decisions.
-- [~] Document intake accepts pasted text from an existing quote/bill; OCR/file upload is not implemented.
-- [~] ElevenLabs voice interview intake is not yet provisioned as a separate intake agent.
-- [~] Recording URLs are not retained in the canonical report.
-- [~] The complete live three-call golden run requires valid telephony credentials and a reachable webhook during the demo.
+Known limitations, left visible on purpose:
+- Document intake accepts pasted text only (no OCR or file upload).
+- Voice-interview intake isn't provisioned as a separate agent.
+- Call recording URLs aren't kept in the final report.
+- A full live three-call run needs valid telephony credentials and a reachable webhook.
 
-These partial items are intentionally visible; the UI never presents mock data as live data or estimates as verified benchmarks.
+---
 
-## More docs
+## Acknowledgements
 
-See [AUDIT_AND_PLAN.md](AUDIT_AND_PLAN.md) for the repository audit and [BACKEND_ARCHITECTURE.md](BACKEND_ARCHITECTURE.md) for the VIN, benchmark, call, leverage, and recommendation data flow.
+Built at Hack-Nation × MIT (July 2026) for the ElevenLabs "The Negotiator" challenge. The original challenge brief is in [`research/`](research/).

@@ -1,5 +1,7 @@
 # Test Loop README
 
+> Written during the hackathon (July 2026). File names refer to the original flat layout; backend files now live in `src/`, tests in `tests/`, and the dashboard in `frontend/`. See the main [README](../README.md) for the current map.
+
 The evaluation-driven improvement loop for the Auto-Glass Negotiator. This document is the
 canonical reference for what the loop tests, how it works, every scenario and check it runs,
 and what has been changed in the product because of it.
@@ -225,7 +227,7 @@ evaluation/
     training/       the 13 scenario JSONs (visible to everyone)
   reports/          labeled evidence reports, committed per iteration
   README.md         short pointer to this document
-TEST_LOOP_README.md this document
+docs/testing-and-evaluation.md   this document
 ```
 
 Reports so far: `baseline-0df3b61.json` (first run, 2 defects found), `candidate-teammate-wip-on-0df3b61.json`

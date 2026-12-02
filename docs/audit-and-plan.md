@@ -1,5 +1,7 @@
 # The Negotiator - Audit and Implementation Plan
 
+> Written during the hackathon (July 2026). File names refer to the original flat layout; backend files now live in `src/`, tests in `tests/`, and the dashboard in `frontend/`. See the main [README](../README.md) for the current map.
+
 ## Current system
 
 The repository is a strong auto-glass negotiation engine wrapped in an incomplete product. The flat TypeScript backend can run a deterministic three-persona text demo, provision ElevenLabs/Twilio voice agents, ingest tool calls and transcripts, verify competitor leverage, itemize quotes, flag risks, and rank offers. Runtime state is one JSON file. The React dashboard exists, but its wire contract differs from the backend and it silently displays bundled mock data.

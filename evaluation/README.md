@@ -7,8 +7,8 @@ npm run eval
 ```
 
 The canonical documentation - scenario catalog, levels, check reference, change log, and the
-procedure for when something breaks - lives in [TEST_LOOP_README.md](../TEST_LOOP_README.md)
-at the repository root.
+procedure for when something breaks - lives in
+[docs/testing-and-evaluation.md](../docs/testing-and-evaluation.md).
 
 Quick orientation: `harness.ts` holds the simulated shop and the drivers, `checks.ts` is the
 deterministic evaluator, `run.ts` runs every scenario twice (verifying determinism) and writes
