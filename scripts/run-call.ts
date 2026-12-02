@@ -1,13 +1,13 @@
 import "dotenv/config";
 import fs from "node:fs";
 import {randomUUID} from "node:crypto";
-import {CALL_BRIEF,jobSpec} from "../config.js";
-import {loadStore,mutate,store} from "../store.js";
-import {applyRedFlags,mintCompetitorOfferFact,rankQuotes} from "../policy.js";
-import {specHash} from "../config.js";
-import {buyerPrompt} from "../prompts.js";
+import {CALL_BRIEF,jobSpec} from "../src/config.js";
+import {loadStore,mutate,store} from "../src/store.js";
+import {applyRedFlags,mintCompetitorOfferFact,rankQuotes} from "../src/policy.js";
+import {specHash} from "../src/config.js";
+import {buyerPrompt} from "../src/prompts.js";
 import {eleven,requireEnv} from "./elevenlabs-api.js";
-import {assertCallsApproved,attachOffer,recommend,recordCall} from "../negotiation-service.js";
+import {assertCallsApproved,attachOffer,recommend,recordCall} from "../src/negotiation-service.js";
 type Persona="premium_chain"|"independent_lowballer"|"mobile_operator";type Agents=Record<Persona|"buyer_intake"|"buyer_negotiation",string>;
 function arg(name:string){const index=process.argv.indexOf(name);return index>=0?process.argv[index+1]:undefined}
 type Conversation={status:string;transcript?:Array<{id?:string;role?:"agent"|"user";message?:string|null;time_in_call_secs?:number}>;metadata?:{start_time_unix_secs?:number;call_duration_secs?:number}};

@@ -1,4 +1,4 @@
-import { store } from "../store.js";
+import { store } from "../src/store.js";
 import type { Scenario } from "./harness.js";
 
 export type CheckResult={check_id:string;status:"PASS"|"FAIL";severity:"critical"|"major"|"minor";expected:string;observed:string;evidence:string[]};

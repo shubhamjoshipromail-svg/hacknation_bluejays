@@ -1,7 +1,7 @@
 import "dotenv/config";
 import fs from "node:fs";
-import {INTAKE_PROMPT,INTAKE_FIRST_MESSAGE,NEGOTIATION_PROMPT,NEGOTIATION_FIRST_MESSAGE,personaPrompt} from "../prompts.js";
-import {TOOL_NAMES} from "../tools.js";
+import {INTAKE_PROMPT,INTAKE_FIRST_MESSAGE,NEGOTIATION_PROMPT,NEGOTIATION_FIRST_MESSAGE,personaPrompt} from "../src/prompts.js";
+import {TOOL_NAMES} from "../src/tools.js";
 import {eleven,requireEnv} from "./elevenlabs-api.js";
 type AgentSummary={agent_id:string;name:string};type ToolSummary={id:string;tool_config:{name:string}};
 const NAMES={buyer_intake:"Negotiator Intake",buyer_negotiation:"Negotiator Negotiation",premium_chain:"Negotiator Premium Chain",independent_lowballer:"Negotiator Independent Lowballer",mobile_operator:"Negotiator Mobile Operator"} as const;

@@ -17,7 +17,7 @@ echo "Installing backend dependencies..."
 npm install
 
 echo "Installing frontend dependencies..."
-npm install --prefix auto-deal-navigator
+npm install --prefix frontend
 
 if [ ! -f .env ]; then
   cp .env.example .env
@@ -31,7 +31,7 @@ cat <<'EOF'
 Setup complete. Next steps:
   1. Fill in .env with your own ElevenLabs/Twilio keys (see README: Configuration).
   2. Terminal A:  npm run server
-  3. Terminal B:  cd auto-deal-navigator && npm run dev
+  3. Terminal B:  cd frontend && npm run dev
   4. Open http://localhost:8080
 Voice calls additionally need a public tunnel (ngrok http 3000) and one `npm run provision`.
 EOF

@@ -1,4 +1,4 @@
-import { dispatchTool } from "../tools.js";
+import { dispatchTool } from "../src/tools.js";
 
 export type WireFact={key:string;status:"KNOWN"|"NOT_APPLICABLE"|"REFUSED"|"AMBIGUOUS";value?:string;amount_minor?:number;item_status?:"INCLUDED"|"EXCLUDED"|"NOT_APPLICABLE"|"UNKNOWN";confirmed_correction?:boolean};
 export type ShopVariant={when?:string[];utterance:string;facts:WireFact[]};

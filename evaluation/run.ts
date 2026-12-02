@@ -2,8 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { execSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { createSandboxNegotiation, recommend, recordCall } from "../negotiation-service.js";
-import { resetStore, store } from "../store.js";
+import { createSandboxNegotiation, recommend, recordCall } from "../src/negotiation-service.js";
+import { resetStore, store } from "../src/store.js";
 import { runDriver, runNegotiationDriver, type DriverMode, type Scenario } from "./harness.js";
 import { evaluateNegotiation, evaluateScenario, type CheckResult } from "./checks.js";
 
@@ -63,7 +63,7 @@ function main(){
   const signature=(rs:RunReport[])=>JSON.stringify(rs.map(r=>[r.scenarioId,r.driver,r.outcome,r.statedTotalMinor,r.checks.map(c=>[c.check_id,c.status])]));
   const deterministic=signature(first)===signature(second);
   const commit=execSync("git rev-parse HEAD").toString().trim();
-  const promptHash=createHash("sha256").update(fs.readFileSync("prompts.ts")).update(fs.readFileSync("call-intelligence.ts")).digest("hex").slice(0,16);
+  const promptHash=createHash("sha256").update(fs.readFileSync("src/prompts.ts")).update(fs.readFileSync("src/call-intelligence.ts")).digest("hex").slice(0,16);
   const summary={runId:`eval_${new Date().toISOString().replaceAll(/[:.]/g,"-")}_${randomUUID().slice(0,8)}`,startedAt:new Date().toISOString(),commit,promptHash,evaluatorVersion:EVALUATOR_VERSION,deterministicAcrossTwoRuns:deterministic,reports:first};
   fs.mkdirSync("evaluation/reports",{recursive:true});
   const outPath=path.join("evaluation/reports",`${summary.runId}.json`);
